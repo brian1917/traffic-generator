@@ -24,7 +24,7 @@ func startUDPClient(addr string) {
 	defer conn.Close()
 
 	//Once connection using UDP is established, send a message to the server
-	// wait random interval between sending messages (MINTIME, MAXTIME)
+	// wait random interval between sending messages (minTime, maxTime)
 	for {
 
 		message := fmt.Sprintf("Hello UDP Listener %s", addr)
@@ -40,7 +40,7 @@ func startUDPClient(addr string) {
 			responseTxt = "No response"
 		}
 		LogInfof(true, "udp connector response from %s: %s\n", addr, responseTxt)
-		time.Sleep((randomInterval(MINTIME, MAXTIME)))
+		time.Sleep((randomInterval(minTime, maxTime)))
 	}
 }
 

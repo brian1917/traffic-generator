@@ -18,9 +18,19 @@ type clientTraffic struct {
 	dstUDPconnection []string
 }
 
-// MINTIME and MAXTIME are the minimum and maximum time in seconds to wait between sending traffic
-const MINTIME = 60
-const MAXTIME = 600
+// Default, floor, and ceiling values (in seconds) for the random wait between sending traffic.
+const (
+	DefaultMinTime = 60
+	DefaultMaxTime = 600
+	MinTimeFloor   = 5
+	MinTimeCeiling = 300
+	MaxTimeCeiling = 3600
+	MinMaxRatio    = 6
+)
+
+// minTime and maxTime are the active wait range in seconds. They can be changed with --min and --max.
+var minTime = DefaultMinTime
+var maxTime = DefaultMaxTime
 
 var Version string
 var LastCommit string
@@ -57,12 +67,15 @@ func main() {
 
 		// Process continuous command
 	} else if os.Args[1] == "continuous" {
-		if len(os.Args) != 3 {
-			showHelp()
-			LogError("continuous requires another argument for the import file.")
+		csvFile, min, max, err := parseContinuousArgs(os.Args[2:])
+		if err != nil {
+			LogError(err.Error())
+			os.Exit(1)
 		}
+		minTime, maxTime = min, max
 		LogInfof(false, "hostname discovered as %s\r\n", hostname())
-		openAndContinuousTraffic(os.Args[2])
+		LogInfof(true, "waiting a random %d to %d seconds between sends", minTime, maxTime)
+		openAndContinuousTraffic(csvFile)
 
 		// Version command
 	} else if os.Args[1] == "version" {

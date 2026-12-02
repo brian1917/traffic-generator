@@ -98,7 +98,7 @@ func startTCPClient(addr string) {
 			break
 		}
 
-		// wait random interval between sending messages (MINTIME, MAXTIME)
-		time.Sleep(randomInterval(MINTIME, MAXTIME))
+		// wait random interval between sending messages (minTime, maxTime)
+		time.Sleep(randomInterval(minTime, maxTime))
 	}
 }
